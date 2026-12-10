@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10101b">
+<title>AI Creator Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10101b;color:#f5f5ff;font-family:Arial,sans-serif}
+header{padding:22px;background:#191929;border-bottom:1px solid #303047}
+.logo{font-size:23px;font-weight:bold;color:#a78bfa}
+header p{color:#aaa;margin-bottom:0}
+main{padding:18px;max-width:800px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+button,select,input,textarea{font:inherit}
+button{background:#8055e8;color:white;border:0;border-radius:10px;padding:12px 16px;cursor:pointer}
+button.secondary{background:#292940}
+.card{background:#1b1b2d;border:1px solid #303047;padding:18px;border-radius:15px;margin:16px 0}
+h2{font-size:20px}
+label{display:block;margin:14px 0 7px;color:#c5c5dc}
+input,textarea,select{width:100%;padding:13px;border-radius:9px;border:1px solid #41415b;background:#11111e;color:white}
+textarea{min-height:100px;resize:vertical}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.nav button{flex:1;min-width:90px}
+.output{white-space:pre-wrap;background:#11111e;padding:15px;border-radius:10px;min-height:70px;line-height:1.6}
+.small{font-size:13px;color:#aaa}
+.hidden{display:none}
+footer{text-align:center;color:#777;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<div class="top">
+<div>
+<div class="logo">✦ AI Creator Studio</div>
+<p>Create smarter. Grow faster.</p>
+</div>
+<button class="secondary" onclick="toggleLang()" id="lang">EN / FIL</button>
+</div>
+</header>
+<main>
+<section class="card">
+<h2 id="welcome">Welcome, Creator!</h2>
+<p id="intro">Your all-in-one creative assistant.</p>
+<div class="small">Version 0.1 · Creator Workspace</div>
+</section>
+
+<div class="nav">
+<button onclick="show('script')" id="nscript">Scripts</button>
+<button onclick="show('caption')" id="ncaption">Captions</button>
+<button onclick="show('affiliate')" id="naffiliate">Affiliate</button>
+<button onclick="show('saved')" id="nsaved">My Drafts</button>
+<button onclick="show('premium')" id="npremium">Premium</button>
+</div>
+
+<section id="script" class="card">
+<h2 id="stitle">AI Script Generator</h2>
+<label id="topiclabel">Video topic</label>
+<input id="topic" placeholder="Example: 5 useful phone tips">
+<label id="stylelabel">Video style</label>
+<select id="style">
+<option value="educational">Educational</option>
+<option value="story">Storytelling</option>
+<option value="motivational">Motivational</option>
+<option value="product">Product promotion</option>
+</select>
+<label id="durationlabel">Video length</label>
+<select id="duration">
+<option>15 seconds</option>
+<option>30 seconds</option>
+<option>60 seconds</option>
+</select>
+<button onclick="generate('script')" id="generate1">Generate Script</button>
+<div class="output" id="scriptout">Your script will appear here.</div>
+<button class="secondary" onclick="copy('scriptout')">Copy</button>
+<button class="secondary" onclick="save('scriptout')">Save Draft</button>
+</section>
+
+<section id="caption" class="card hidden">
+<h2 id="ctitle">Caption Generator</h2>
+<label id="clabel">Describe your post</label>
+<textarea id="captiontopic" placeholder="What is your post about?"></textarea>
+<button onclick="generate('caption')" id="generate2">Generate Caption</button>
+<div class="output" id="captionout">Your caption will appear here.</div>
+<button class="secondary" onclick="copy('captionout')">Copy</button>
+<button class="secondary" onclick="save('captionout')">Save Draft</button>
+</section>
+
+<section id="affiliate" class="card hidden">
+<h2 id="atitle">Affiliate Assistant</h2>
+<label id="productlabel">Product name</label>
+<input id="product" placeholder="Enter product name">
+<label id="benefitlabel">Main product benefit</label>
+<textarea id="benefit" placeholder="What makes this product useful?"></textarea>
+<button onclick="generate('affiliate')" id="generate3">Create Promotion</button>
+<div class="output" id="affiliateout">Your promotion will appear here.</div>
+<button class="secondary" onclick="copy('affiliateout')">Copy</button>
+<button class="secondary" onclick="save('affiliateout')">Save Draft</button>
+</section>
+
+<section id="saved" class="card hidden">
+<h2 id="savedtitle">My Saved Drafts</h2>
+<div id="drafts">No saved drafts yet.</div>
+</section>
+
+<section id="premium" class="card hidden">
+<h2 id="premiumtitle">AI Creator Studio Premium</h2>
+<p id="premiumdesc">Unlock more creative tools with a monthly subscription.</p>
+<ul>
+<li>More script templates</li>
+<li>Advanced caption tools</li>
+<li>Affiliate content tools</li>
+<li>Future AI image and video tools</li>
+</ul>
+<p class="small">Premium subscriptions and payments are not active in this prototype.</p>
+</section>
+</main>
+<footer>AI Creator Studio © 2026</footer>
+
+<script>
+let language="en";
+let drafts=JSON.parse(localStorage.getItem("creatorDrafts")||"[]");
+
+function show(id){
+document.querySelectorAll("main section[id]").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+if(id==="saved")renderDrafts();
+}
+
+function generate(type){
+let fil=language==="fil";
+let topic=document.getElementById("topic").value.trim();
+let result="";
+
+if(type==="script"){
+if(!topic){alert(fil?"Ilagay muna ang topic.":"Please enter a video topic.");return;}
+let style=document.getElementById("style").value;
+let duration=document.getElementById("duration").value;
+let intro=fil?"Alam mo ba ito?":"Did you know this?";
+let middle=fil?"Narito ang ilang mahahalagang bagay tungkol sa ":"Here are some useful things about ";
+let ending=fil?"I-save ang video na ito at i-follow kami para sa iba pang tips!":"Save this video and follow for more useful tips!";
+result="HOOK:\n"+intro+"\n\nMAIN SCRIPT:\n"+middle+topic+". Ipaliwanag ang pinakamahalagang detalye sa malinaw at madaling paraan. Magbigay ng isang konkretong halimbawa na madaling maintindihan.\n\nENDING:\n"+ending+"\n\nStyle: "+style+"\nLength: "+duration;
+}
+
+if(type==="caption"){
+let t=document.getElementById("captiontopic").value.trim();
+if(!t){alert(fil?"Ilagay ang topic ng post.":"Enter your post topic.");return;}
+result=(fil?"May bago tayong gustong ibahagi tungkol sa ":"Here's something worth sharing about ")+t+".\n\n"+(fil?"Tingnan, alamin, at ibahagi ang iyong opinyon!":"Take a look, learn something new, and share your thoughts!")+"\n\n#ContentCreator #Tips #Discover";
+}
+
+if(type==="affiliate"){
+let p=document.getElementById("product").value.trim();
+let b=document.getElementById("benefit").value.trim();
+if(!p||!b){alert(fil?"Kumpletuhin ang product at benefit.":"Enter the product and its benefit.");return;}
+result=(fil?"Naghahanap ka ba ng produktong makakatulong sa iyo? ":"Looking for something useful? ")+p+"!\n\n"+b+".\n\n"+(fil?"Tingnan ang product details at alamin kung bagay ito sa iyong pangangailangan.":"Check the product details to see if it fits your needs.")+"\n\n#AffiliateFinds #ProductReview";
+}
+document.getElementById(type+"out").textContent=result;
+}
+
+function copy(id){
+let t=document.getElementById(id).textContent;
+if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>alert("Copied!")).catch(()=>alert("Copy not available."));}
+else{alert("Please select and copy the text manually.");}
+}
+
+function save(id){
+let t=document.getElementById(id).textContent;
+if(!t||t.includes("appear here"))return;
+drafts.unshift({text:t,date:new Date().toLocaleString()});
+localStorage.setItem("creatorDrafts",JSON.stringify(drafts));
+alert(language==="fil"?"Na-save ang draft!":"Draft saved!");
+}
+
+function renderDrafts(){
+let el=document.getElementById("drafts");
+if(!drafts.length){el.textContent="No saved drafts yet.";return;}
+el.innerHTML="";
+drafts.forEach((d,i)=>{
+let box=document.createElement("div");
+box.className="card";
+let p=document.createElement("p");
+p.textContent=d.text;
+let date=document.createElement("small");
+date.textContent=d.date;
+let btn=document.createElement("button");
+btn.textContent="Copy";
+btn.onclick=()=>{navigator.clipboard.writeText(d.text);alert("Copied!");};
+let del=document.createElement("button");
+del.textContent="Delete";
+del.className="secondary";
+del.onclick=()=>{
+drafts.splice(i,1);
+localStorage.setItem("creatorDrafts",JSON.stringify(drafts));
+renderDrafts();
+};
+box.append(p,date,document.createElement("br"),btn,del);
+el.appendChild(box);
+});
+}
+
+function toggleLang(){
+language=language==="en"?"fil":"en";
+document.getElementById("welcome").textContent=language==="fil"?"Maligayang pagdating, Creator!":"Welcome, Creator!";
+document.getElementById("intro").textContent=language==="fil"?"Ang iyong creative assistant.":"Your all-in-one creative assistant.";
+document.getElementById("stitle").textContent=language==="fil"?"Gumawa ng Script":"AI Script Generator";
+document.getElementById("ctitle").textContent=language==="fil"?"Gumawa ng Caption":"Caption Generator";
+document.getElementById("atitle").textContent=language==="fil"?"Affiliate Assistant":"Affiliate Assistant";
+document.getElementById("savedtitle").textContent=language==="fil"?"Mga Na-save na Draft":"My Saved Drafts";
+document.getElementById("premiumtitle").textContent=language==="fil"?"AI Creator Studio Premium":"AI Creator Studio Premium";
+document.getElementById("premiumdesc").textContent=language==="fil"?"Mag-unlock ng karagdagang creative tools sa buwanang subscription.":"Unlock more creative tools with a monthly subscription.";
+document.getElementById("topiclabel").textContent=language==="fil"?"Paksa ng video":"Video topic";
+document.getElementById("stylelabel").textContent=language==="fil"?"Estilo ng video":"Video style";
+document.getElementById("durationlabel").textContent=language==="fil"?"Haba ng video":"Video length";
+document.getElementById("clabel").textContent=language==="fil"?"Ilarawan ang post":"Describe your post";
+document.getElementById("productlabel").textContent=language==="fil"?"Pangalan ng produkto":"Product name";
+document.getElementById("benefitlabel").textContent=language==="fil"?"Pangunahing benepisyo":"Main product benefit";
+document.getElementById("generate1").textContent=language==="fil"?"Gumawa ng Script":"Generate Script";
+document.getElementById("generate2").textContent=language==="fil"?"Gumawa ng Caption":"Generate Caption";
+document.getElementById("generate3").textContent=language==="fil"?"Gumawa ng Promotion":"Create Promotion";
+document.getElementById("nscript").textContent=language==="fil"?"Scripts":"Scripts";
+document.getElementById("ncaption").textContent=language==="fil"?"Captions":"Captions";
+document.getElementById("naffiliate").textContent="Affiliate";
+document.getElementById("nsaved").textContent=language==="fil"?"Mga Draft":"My Drafts";
+document.getElementById("npremium").textContent="Premium";
+}
+</script>
+</body>
+</html>
